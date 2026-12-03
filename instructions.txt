@@ -1,0 +1,44 @@
+Part 2: Instructions for your coworker
+
+Prerequisites
+
+UE 5.8.4 installed.
+Visual Studio with the "Game development with C++" workload (use the version Epic lists for 5.8).
+The project must be a C++ project and the module must be named Dive1. A Blueprint-only project can be converted via Tools → New C++ Class. If the module has a different name, change DIVE1_API in the header.
+
+Steps
+
+Close the Unreal Editor and Visual Studio.
+Copy the files into YourProject/Source/Dive1/. If the project uses Public/ and Private/ folders, put CaveSystemGenerator.h in Public/ and CaveSystemGenerator.cpp in Private/.
+Enable the plugin. Either open the editor and go to Edit → Plugins, search "Procedural Mesh Component", enable it and restart, or add this to the Plugins array in the .uproject file:
+json
+{ "Name": "ProceduralMeshComponent", "Enabled": true }
+Edit Dive1.Build.cs and add the module:
+csharp
+PublicDependencyModuleNames.AddRange(new string[] {
+    "Core", "CoreUObject", "Engine", "InputCore",
+    "ProceduralMeshComponent"
+});
+Right-click the .uproject file → Generate Visual Studio project files.
+Build. Open the .sln, set the configuration to Development Editor and Win64, then build the Dive1 project. Don't rely on Live Coding for this first build, since a new class needs a full build.
+Launch the editor (press F5 in Visual Studio, or open the .uproject).
+Place the actor. In the Content Browser, open C++ Classes → Dive1 and drag CaveSystemGenerator into the level (or search "CaveSystemGenerator" in Place Actors).
+Configure it in the Details panel.
+Assign a lit material to Tunnel Material. Use a Two Sided material if the tunnels look inside-out.
+Add a point light or two. Caves are pitch black by default.
+For a first look, enable Debug Autofit Camera and add a CameraActor to the level as a sibling of the generator, not a child.
+Optionally enable Debug Draw Path Points once to confirm the path shape.
+Generate. Click Generate Caves in the Details panel to preview in the editor, or press Play, since it also generates on BeginPlay.
+
+Troubleshooting
+
+Symptom	Likely cause
+Cannot open include file ProceduralMeshComponent.h	Build.cs entry missing, or project files weren't regenerated
+Unresolved DIVE1_API	Module isn't named Dive1, so rename the macro
+Plugin or module load error on launch	Plugin not enabled in Plugins or .uproject
+Nothing visible	No lights, no material, or the camera isn't framing the cave (use autofit)
+Tunnels look inside-out	Flip the winding or normals as described in the code comment
+Tunnels look nearly straight	Noise bug #1 above
+Hitch or crash on regenerate	Items #6 and #8 above
+
+I can also paste the corrected full .cpp with all the fixes applied, or put these instructions in a shareable doc if you want it as a handout.
